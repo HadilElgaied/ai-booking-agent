@@ -1,0 +1,9 @@
+{"info": {"name": "AI Booking Agent", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+ "variable": [{"key": "base", "value": "http://localhost:8000"}, {"key": "admin", "value": "change-me"}],
+ "item": [
+  {"name": "Health", "request": {"method": "GET", "url": "{{base}}/health"}},
+  {"name": "Handshake Meta", "request": {"method": "GET", "url": {"raw": "{{base}}/webhook?hub.mode=subscribe&hub.verify_token=change-me&hub.challenge=42", "host": ["{{base}}"], "path": ["webhook"], "query": [{"key": "hub.mode", "value": "subscribe"}, {"key": "hub.verify_token", "value": "change-me"}, {"key": "hub.challenge", "value": "42"}]}}},
+  {"name": "Simulate message (ENABLE_SIMULATE=true)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{base}}/simulate", "body": {"mode": "raw", "raw": "{\"phone\": \"+21655123456\", \"text\": \"Je voudrais un rendez-vous demain\"}"}}},
+  {"name": "Admin - appointments", "request": {"method": "GET", "header": [{"key": "X-Admin-Token", "value": "{{admin}}"}], "url": "{{base}}/admin/appointments"}},
+  {"name": "Admin - escalations", "request": {"method": "GET", "header": [{"key": "X-Admin-Token", "value": "{{admin}}"}], "url": "{{base}}/admin/escalations"}}
+ ]}

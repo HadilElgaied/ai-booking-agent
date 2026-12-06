@@ -1,0 +1,24 @@
+{
+  "name": "AI Booking Agent - sortie (WhatsApp + alerte conseiller)",
+  "nodes": [
+    {"parameters": {"httpMethod": "POST", "path": "agent-outbound", "responseMode": "onReceived", "options": {}},
+     "id": "n1", "name": "Webhook agent", "type": "n8n-nodes-base.webhook", "typeVersion": 1, "position": [240, 300], "webhookId": "agent-outbound"},
+    {"parameters": {"method": "POST", "url": "=https://graph.facebook.com/v20.0/{{$env.WHATSAPP_PHONE_NUMBER_ID}}/messages",
+      "sendHeaders": true, "headerParameters": {"parameters": [{"name": "Authorization", "value": "=Bearer {{$env.WHATSAPP_TOKEN}}"}]},
+      "sendBody": true, "specifyBody": "json",
+      "jsonBody": "={{ JSON.stringify({messaging_product: 'whatsapp', to: $json.body.to, type: 'text', text: {body: $json.body.text}}) }}",
+      "options": {}},
+     "id": "n2", "name": "Envoyer WhatsApp", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.1, "position": [500, 220]},
+    {"parameters": {"conditions": {"boolean": [{"value1": "={{ $json.body.escalated }}", "value2": true}]}},
+     "id": "n3", "name": "Transfert humain ?", "type": "n8n-nodes-base.if", "typeVersion": 1, "position": [500, 400]},
+    {"parameters": {"fromEmail": "agent@example.com", "toEmail": "equipe@example.com",
+      "subject": "=[Agent IA] Conversation à reprendre : {{ $json.body.to }}",
+      "text": "=Un client demande un conseiller.\nNuméro : {{ $json.body.to }}\nRaison : {{ $json.body.reason }}\nDernière réponse du bot : {{ $json.body.text }}"},
+     "id": "n4", "name": "Alerter l'équipe (e-mail)", "type": "n8n-nodes-base.emailSend", "typeVersion": 2, "position": [760, 380]}
+  ],
+  "connections": {
+    "Webhook agent": {"main": [[{"node": "Envoyer WhatsApp", "type": "main", "index": 0}, {"node": "Transfert humain ?", "type": "main", "index": 0}]]},
+    "Transfert humain ?": {"main": [[{"node": "Alerter l'équipe (e-mail)", "type": "main", "index": 0}], []]}
+  },
+  "settings": {"executionOrder": "v1"}
+}
